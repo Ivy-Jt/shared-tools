@@ -3,7 +3,7 @@
   'use strict';
   const body=document.body,shell=document.querySelector('body>.shell'),journal=document.getElementById('tripJournal');
   if(!shell||!journal||document.getElementById('tripExperience'))return;
-  let root,days=[],dayIndex=0,photoIndex=0,bridging=false,initialized=false,mode='memory',panel='memories',liveAll=false;
+  let film,filmHost,root,days=[],dayIndex=0,photoIndex=0,bridging=false,initialized=false,mode='memory',panel='memories',liveAll=false;
   const planner=document.getElementById('planner'),cloudBar=document.getElementById('cloudBar');
   const plannerHome=document.createComment('trip-experience original planner location'),cloudHome=document.createComment('trip-experience original cloud status location');
   const preferencesKey='jtqx-trip-experience-ui-v1';
@@ -49,7 +49,7 @@
     const reading=mode==='memory'&&panel==='memories',day=days[dayIndex],image=day.photos[photoIndex];
     if(planner){if(reading){if(planner.parentNode!==root)root.insertBefore(planner,q('.tx-resources'));}else if(plannerHome.parentNode&&planner.previousSibling!==plannerHome)plannerHome.after(planner);}
     if(cloudBar){const urgent=['error','conflict'].includes(cloudBar.dataset.status);if(reading&&urgent){if(cloudBar.parentNode!==root)root.insertBefore(cloudBar,q('.tx-reading-nav'));}else if(cloudHome.parentNode&&cloudBar.previousSibling!==cloudHome)cloudHome.after(cloudBar);}
-    q('.tx-stage').hidden=!reading;q('.tx-readingbar').hidden=!reading;
+    q('.tx-stage').hidden=!reading;q('.tx-readingbar').hidden=!reading;if(filmHost)filmHost.hidden=!reading;
     q('.tx-reading-nav').hidden=mode==='original'||mode==='plan'||mode==='live';
     q('.tx-context').hidden=reading||mode==='original';
     if(!reading&&mode!=='original'){
@@ -81,6 +81,7 @@
       q('.tx-photo-date').textContent=day.date.replaceAll('-','.')+' · '+(labels[dayIndex]||'旅行回忆');
       q('.tx-reading-info').textContent=`${day.date.slice(5).replace('-','.')} · 当天完整 ${day.paragraphs} 段文字 / ${day.photos.length} 张公开照片`;
       q('.tx-count').textContent=`${photoIndex+1} / ${day.photos.length}`;
+      film?.update({key:day.date,index:photoIndex,frames:day.photos.map(img=>({src:img.currentSrc||img.src,alt:img.alt,fit:'cover',position:img.getAttribute('src')?.endsWith('photo_029.jpg')?'center':'50% 20%',scale:img.getAttribute('src')?.endsWith('photo_029.jpg')?1.25:1,caption:img.closest('figure')?.querySelector('figcaption')?.textContent||img.alt}))});
     }
   }
   function rebuildDays(){
@@ -101,6 +102,10 @@
     const readingNav=document.createElement('nav');readingNav.className='tx-reading-nav';readingNav.setAttribute('aria-label','回忆阅读与照片');readingNav.innerHTML='<button type="button" data-experience-action="day-text">当天日记</button><button type="button" data-experience-action="day-photos">当天照片</button><button type="button" data-experience-action="journal">完整游记</button><button type="button" data-experience-action="album">我上传的照片 →</button>';root.insertBefore(readingNav,q('.tx-stage'));
     if(planner)planner.before(plannerHome);if(cloudBar)cloudBar.before(cloudHome);
     shell.prepend(root);
+    if(window.TravelFilm){
+      filmHost=document.createElement('div');q('.tx-stage').after(filmHost);
+      film=window.TravelFilm.mount({viewport:q('.tx-image-button'),host:filmHost,onSelect:index=>{photoIndex=index;render();}});
+    }
     const portal=source('.back-link')?.href||new URL('../../',location.href).href;q('.tx-brand').href=portal;q('.tx-all-trips').href=portal;
     root.addEventListener('click',event=>{
       const b=event.target.closest('button');if(!b||!root.contains(b))return;
