@@ -4,6 +4,11 @@
   const body=document.body,shell=document.querySelector('body>.shell'),journal=document.getElementById('tripJournal');
   if(!shell||!journal||document.getElementById('tripExperience'))return;
   let film,filmHost,root,days=[],dayIndex=0,photoIndex=0,initialized=false,mode='memory',panel='memories',liveAll=false;
+  let cinema, cinemaTarget='film';
+  const cinemaModule=import('./travel-cinema.mjs?v=20261213-c1').catch(error=>{
+    console.warn('Using the classic reader.',error);
+    return null;
+  });
   const planner=document.getElementById('planner'),cloudBar=document.getElementById('cloudBar');
   const cloudHome=document.createComment('original cloud status location'),plannerHome=document.createComment('original planner location');
   const preferencesKey='jtqx-trip-experience-ui-v1';
@@ -23,8 +28,9 @@
     try { history[replace?'replaceState':'pushState'](null,'','#'+id); }
     catch { /* Rapid scrubbing may hit a browser history rate limit. */ }
   }
+  function readingPrefix(){return cinemaTarget===null?'classic-':'day-';}
   function rememberPhoto(){
-    if (panel==='memories' && mode==='memory') route('day-'+days[dayIndex].date+'-'+(photoIndex+1),true);
+    if (panel==='memories' && mode==='memory') route(readingPrefix()+days[dayIndex].date+'-'+(photoIndex+1),true);
   }
   function setDay(index, photo){
     if(!days[index])return;
@@ -58,19 +64,27 @@
     scrollToNode(cloudBar);
   }
   function navigate(id,{fromHistory=false, stay=false}={}){
-    const date=/^(day|live)-(\d{4}-\d{2}-\d{2})(?:-(\d+))?$/.exec(id);
-    if (date) {
+    cinemaTarget='film';
+    const date=/^(day|live|story|classic)-(\d{4}-\d{2}-\d{2})(?:-(\d+))?$/.exec(id);
+    if (/^trip(?:Colors|Photos)(?:-[a-z0-9]+)?$/.test(id)) {
+      cinemaTarget=id;
+      setView('memory','memories');
+    } else if (date) {
       const i=days.findIndex(d=>d.date===date[2]);
       if(i<0){setView('memory','memories');return;}
       setDay(i,Number(date[3])-1);
       liveAll=false;
-      if(date[1]==='day') setView('memory','memories');
+      if(date[1]==='story')cinemaTarget='story';
+      if(date[1]==='classic')cinemaTarget=null;
+      if(date[1]!=='live') setView('memory','memories');
       else setView('live','itinerary');
     } else if (Object.hasOwn(routes,id)) {
       if(id==='panel-itinerary')liveAll=false;
+      if(id==='panel-memories')cinemaTarget=null;
       if(id==='tripExperience')setDay(Math.max(0,days.findIndex(d=>d.date==='2026-10-02')));
       setView(...routes[id]);
     } else if (['cloudBar','cloudLoginPanel','cloudLoginForm'].includes(id)) {
+      if (panel==='memories') {cinemaTarget=null;setView('memory','album');}
       openLogin();return;
     } else {
       const target=document.getElementById(id);
@@ -93,6 +107,7 @@
     if(!root||!days.length)return;
     body.dataset.tripExperienceMode=mode;body.dataset.tripExperiencePanel=panel;body.dataset.tripExperiencePalette=palette;body.dataset.tripExperienceMaterial=material;body.dataset.tripExperienceLiveAll=String(liveAll);
     const reading=mode==='memory'&&panel==='memories',day=days[dayIndex],image=day.photos[photoIndex];
+    cinema?.show(reading ? cinemaTarget : null,dayIndex,photoIndex);
     if(planner){
       if(reading){if(planner.parentNode!==root)root.insertBefore(planner,q('.tx-day-nav'));}
       else if(planner.previousSibling!==plannerHome)plannerHome.after(planner);
@@ -128,7 +143,7 @@
     document.querySelectorAll('#dayList>.day').forEach((d,i)=>d.classList.toggle('tx-itinerary-inactive',i!==dayIndex));
     q('#tripExperienceDate').value=String(dayIndex);
     q('[data-experience-action="live-all"]').textContent=liveAll?'只看选中日期':'查看全部行程';
-    if(image && reading){
+    if(image && reading && !(cinema && cinemaTarget)){
       // Public gallery selector excludes all dynamically inserted .day-photos/private album nodes.
       const url=image.currentSrc||image.src;
       if(q('.tx-photo').src!==url)q('.tx-photo').src=url;
@@ -275,12 +290,12 @@
       }
       if(b.dataset.experienceDay!==undefined){
         const i=Number(b.dataset.experienceDay);
-        if(i!==dayIndex)navigate('day-'+days[i].date,{stay:true});
+        if(i!==dayIndex)navigate(readingPrefix()+days[i].date,{stay:true});
         return;
       }
       if(b.matches('[data-prev-day],[data-next-day]')){
         const day=days[dayIndex+(b.hasAttribute('data-next-day')?1:-1)];
-        if(day)navigate('day-'+day.date);
+        if(day)navigate(readingPrefix()+day.date);
         return;
       }
       if(b.matches('.tx-current-day')){scrollToNode(q('.tx-stage'));return;}
@@ -309,6 +324,27 @@
     rebuildDays();
     if(!location.hash) route(mode==='memory'?'tripExperience':mode==='live'?'panel-itinerary':'panel-packing',true);
     applyHash();
+    // Keep all original routes and controls usable while loading, and on failure.
+    cinemaModule.then(async module=>{
+      if(!module)return;
+      cinema=await module.mountCinema({
+        journal,entries:days,labels,
+        onPosition(i,j,view){
+          if(i===dayIndex && j===photoIndex)return;
+          setDay(i,j);
+          route((view==='story'?'story-':'day-')+days[i].date+'-'+(j+1),true);
+        },
+        navigate(id){
+          if(id==='login'){navigate('photoAlbum');openLogin();}
+          else navigate(id);
+        }
+      });
+      render();
+    }).catch(error=>{
+      document.getElementById('tripCinema')?.remove();
+      cinema=null;
+      console.warn('Using the classic reader.',error);
+    });
   }
   document.addEventListener('trip-journal-ready',()=>{if(initialized){rebuildDays();applyHash();}else init();});
   const readyObserver=new MutationObserver(()=>{init();if(initialized)readyObserver.disconnect();});readyObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-ready']});

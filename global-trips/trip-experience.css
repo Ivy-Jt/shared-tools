@@ -178,3 +178,11 @@ body[data-trip-experience-palette="coral"]:not([data-trip-experience-mode="origi
     body[data-trip-experience-mode]:not([data-trip-experience-mode="original"]) #planner :is(#panel-packing,#panel-todos,#panel-budget) {margin-top:18px}
   }
 }
+
+/* Only the public memory views use the cinema. The original application
+   remains mounted for planning, authentication, full journal and printing. */
+@media screen {
+  #tripCinema[hidden],#tripCinema:not([hidden]) ~ .shell,#tripCinema:not([hidden]) ~ .mobile-nav{display:none!important}
+  html.cinema-modal{overflow:hidden}
+}
+@media print {#tripCinema{display:none!important}}
