@@ -71,7 +71,7 @@ export function createAlbum({root, apiBase, trip, getKey}) {
     finally{busy=false;form.querySelector('button').disabled=!signedIn;}
   });
   root.querySelector('[data-photo-refresh]').addEventListener('click',()=>{if(signedIn&&!busy)refresh()});
-  return {setAuth(value){if(value===signedIn)return;signedIn=value;form.querySelector('button').disabled=!value||busy;form.hidden=!value;root.querySelector('[data-photo-refresh]').hidden=!value;if(value)refresh();else{generation++;clear();file.value='';status.textContent='登录后可查看和上传私人照片';}}};
+  return {setAuth(value){if(value===signedIn)return;signedIn=value;form.querySelector('button').disabled=!value||busy;form.hidden=!value;root.querySelector('[data-photo-refresh]').hidden=!value;if(value)refresh();else{generation++;clear();form.reset();status.textContent='登录后可查看和上传私人照片';}}};
 }
 async function compressPhoto(file){
   if(file.size>30*1024*1024)throw new Error('请选一张小于 30 MB 的图片');

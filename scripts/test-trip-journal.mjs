@@ -34,6 +34,10 @@ test('money distinguishes unknown, zero and invalid values; rounds THB to cents'
  assert.equal(toCnyCents({amount:0,currency:'CNY'},.2),0);
  assert.equal(toCnyCents({amount:190.14,currency:'CNY'},.2),19014);
  assert.equal(toCnyCents({amount:99,currency:'THB'},.2),1980);
+ // A half-cent settlement must round up, even when the binary product falls just short.
+ assert.equal(toCnyCents({amount:42.50,currency:'THB'},.19),808);
+ assert.equal(toCnyCents({amount:42.49,currency:'THB'},.19),807);
+ assert.equal(toCnyCents({amount:10,currency:'THB'},.1985),199);
  assert.equal(toCnyCents({amount:-5,currency:'CNY'},.2),null);
  assert.equal(toCnyCents({amount:10,currency:'THB'},0),null);
 });

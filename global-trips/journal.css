@@ -1,11 +1,12 @@
 /* Trip 001 journal uses the existing site's paper, ink, cards and navigation. */
 #tripJournal, #tripLedger {min-width:0; color:var(--ink); line-height:1.85}
 #tripJournal .inner, #tripLedger .inner {max-width:100%; padding:0; margin:0}
-#tripJournal .section, #tripLedger .budget-section {padding:24px 0; margin:0; background:transparent}
-#tripJournal .section-head, #tripLedger .section-head {border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px;gap:14px}
-#tripJournal .section-num, #tripLedger .section-num {color:var(--accent);font:italic 17px Georgia,serif}
-#tripJournal .section-title, #tripLedger .section-title {font-size:23px;margin:4px 0}
-#tripJournal .section-desc, #tripLedger .section-desc {font-size:12px;color:var(--ink2);max-width:320px}
+#tripJournal .section {padding:24px 0; margin:0; background:transparent}
+#tripLedger .budget-section {padding:0; margin:0; background:transparent}
+#tripJournal .section-head {border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px;gap:14px}
+#tripJournal .section-num {color:var(--accent);font:italic 17px Georgia,serif}
+#tripJournal .section-title {font-size:23px;margin:4px 0}
+#tripJournal .section-desc {font-size:12px;color:var(--ink2);max-width:320px}
 #tripJournal .stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 #tripJournal .stat {padding:16px;border:1px solid var(--line);border-radius:12px}
 #tripJournal .stat strong {display:block;font:26px Georgia,serif}
@@ -41,33 +42,7 @@
 #tripJournal .memory {padding:18px;border:1px solid var(--line);border-radius:12px}
 #tripJournal .memory .label {font-size:12px;color:var(--accent)}
 #tripJournal .memory p {font-size:14px;margin:8px 0}
-#tripLedger .ledger-local-note {font-size:13px;color:var(--ink2);padding:12px;background:var(--paper);border-left:3px solid var(--accent)}
-#tripLedger .budget-banner {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#tripLedger .bmetric {padding:18px;border:1px solid var(--line);border-radius:12px}
-#tripLedger .bmetric small, #tripLedger .bmetric em {display:block;font-size:12px;font-style:normal}
-#tripLedger .bmetric strong {font:26px Georgia,serif;display:block;margin:8px 0}
-#tripLedger .ledger-notice {font-size:13px}
-#tripLedger .budget-tools {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
-#tripLedger button {border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--paper);color:var(--ink);cursor:pointer}
-#tripLedger .fx {display:flex;gap:8px;align-items:center;font-size:13px;margin-right:auto}
-#tripLedger .fx input {width:80px}
-#tripLedger .table-wrap {overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:12px}
-#tripLedger .ledger {width:100%;min-width:920px;border-collapse:collapse}
-#tripLedger th, #tripLedger td {padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}
-#tripLedger th {background:var(--paper);white-space:nowrap}
-#tripLedger td.item {min-width:225px}
-#tripLedger td.item strong, #tripLedger td.item span {display:block}
-#tripLedger td.item span {font-size:11px;color:var(--ink2)}
-#tripLedger input, #tripLedger select {font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink)}
-#tripLedger input.money {width:110px;text-align:right}
-#tripLedger input[type=checkbox] {width:18px;height:18px}
-#tripLedger td:last-child {white-space:nowrap}
-#tripLedger tr.unincluded {opacity:.65}
-#tripLedger .est {color:#936c35}
-#tripLedger .sumline {display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:15px 0}
-#tripLedger .budget-viz {border:1px solid var(--line);border-radius:14px;padding:22px;margin:22px 0}
-#tripLedger .budget-viz-heading h3 {font-size:20px;margin:0}
-#tripLedger .budget-viz-heading p {font-size:12px}
+#tripLedger .budget-viz {border:1px solid var(--line);border-radius:14px;padding:16px;margin:4px 0 10px}
 #tripLedger .budget-viz-flex {display:flex;gap:30px;align-items:center;flex-wrap:wrap}
 #tripLedger .donut {width:204px;height:204px;border-radius:50%;display:grid;place-items:center;flex:none}
 #tripLedger .donut-core {width:145px;height:145px;border-radius:50%;background:var(--paper,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
@@ -88,14 +63,13 @@
  #tripJournal .date-wd {display:inline;margin-left:10px}
  #tripJournal .day-gallery, #tripJournal .photo-grid, #tripJournal .gallery {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
  #tripJournal .day-gallery img, #tripJournal .photo-grid img, #tripJournal .gallery img {height:148px!important}
- #tripJournal .section-head, #tripLedger .section-head {display:block}
- #tripLedger .budget-banner {grid-template-columns:1fr}
+ #tripJournal .section-head {display:block}
  #tripLedger .budget-viz {padding:14px}
  #tripLedger .budget-viz-flex {justify-content:center}
  #tripLedger .viz-legend {min-width:0;flex-basis:100%}
  #tripLedger .legend-line {grid-template-columns:10px 1fr auto 45px;gap:7px}
 }
-@media print {#tripLedger .budget-tools {display:none} #tripLedger .table-wrap {overflow:visible} #tripLedger .ledger {min-width:0} #tripJournal .day {break-inside:auto} #tripJournal figure {break-inside:avoid}}
+@media print {#tripJournal .day {break-inside:auto} #tripJournal figure {break-inside:avoid}}
 
 .journal-shortcuts {display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
 .journal-shortcuts button,.journal-shortcuts a {font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;cursor:pointer}
@@ -120,25 +94,15 @@
 #photoAlbum {margin-bottom:14px}
 #photoAlbum h3 {font-size:16px;margin:0 0 6px}
 #photoAlbum p {font-size:12px;margin:5px 0}
-#tripLedger .new-expense {border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;background:var(--paper)}
-#tripLedger .new-expense[hidden] {display:none}
-#tripLedger .new-expense h3 {font-size:17px;margin:0 0 12px}
-#tripLedger .expense-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#tripLedger .expense-fields label {display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:0}
-#tripLedger .expense-fields input,#tripLedger .expense-fields select {width:100%;box-sizing:border-box;min-width:0}
-#tripLedger .expense-actions {display:flex;gap:10px;margin-top:14px}
-#tripLedger #journal-addRow {background:var(--accent);color:white}
-@media(max-width:720px){#planner{padding:12px}#planner .plan-tab{padding:7px 10px}#tripLedger .expense-fields{grid-template-columns:1fr 1fr}#tripLedger .expense-fields label:first-child{grid-column:1/-1}}
+@media(max-width:720px){#planner{padding:12px}#planner .plan-tab{padding:7px 10px}}
 
 /* Display-only grading retains all original pixels and photographic detail. */
 .underwater-coral {filter:brightness(1.06) contrast(1.10) saturate(1.10)}
 .underwater-shark {filter:brightness(1.04) contrast(1.08) saturate(.92) hue-rotate(5deg)}
 
-/* A reading-first layout, with expenses stacked into cards on phones. */
+/* A reading-first layout on phones. */
 #memoryHero {padding:12px 18px;background:transparent;border:0;box-shadow:none}
 #memoryHero p {margin:0;font-size:13px;color:var(--ink2);line-height:1.65}
-#tripLedger .ledger-storage {font-size:12px;color:var(--ink2);margin:12px 0}
-#tripLedger .ledger-storage summary {cursor:pointer}
 @media(max-width:720px){
  .trip-journal .shell {padding-left:12px;padding-right:12px}
  .trip-journal .card,.trip-journal .panel,.trip-journal .section-head>div {min-width:0;max-width:100%}
@@ -163,72 +127,6 @@
  #photoAlbum input,#photoAlbum select {font-size:16px}
  .journal-shortcuts {gap:6px;margin:12px 0}
  .journal-shortcuts button,.journal-shortcuts a {font-size:12px;padding:9px 10px}
- #tripLedger .section-title {font-size:20px}
- #tripLedger .budget-viz {padding:12px;margin:12px 0}
- #tripLedger .budget-viz-heading h3 {font-size:15px;margin-bottom:12px}
- #tripLedger .budget-viz-flex {gap:14px}
- #tripLedger .donut {width:150px;height:150px}
- #tripLedger .donut-core {width:110px;height:110px}
- #tripLedger .donut-core b {font-size:14px}
- #tripLedger .legend-line {padding:7px 0;font-size:12px}
- #tripLedger .budget-banner {grid-template-columns:1fr 1fr;gap:8px}
- #tripLedger .bmetric {padding:10px}
- #tripLedger .bmetric:last-child {grid-column:1/-1}
- #tripLedger .bmetric strong {font-size:21px;margin:4px 0 0}
- #tripLedger .budget-tools {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
- #tripLedger .fx {grid-column:1/-1;min-width:0;font-size:12px;flex-wrap:wrap;margin:0}
- #tripLedger .budget-tools button {font-size:12px;padding:10px 6px;min-width:0}
- #tripLedger #journal-addRow {grid-column:1/-1}
- #tripLedger .table-wrap {overflow:visible;border:0}
- #tripLedger .ledger,#tripLedger tbody {display:block;min-width:0;width:100%}
- #tripLedger thead {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
- #tripLedger tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:13px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
- #tripLedger td {display:flex;flex-direction:column;min-width:0;padding:0;border:0;gap:4px;white-space:normal!important}
- #tripLedger td::before {content:attr(data-label);font-size:11px;color:var(--muted)}
- #tripLedger td.group-cell,#tripLedger td.item,#tripLedger td:last-child {grid-column:1/-1}
- #tripLedger td.group-cell {font-size:11px;color:var(--accent)}
- #tripLedger td.group-cell::before,#tripLedger td.item::before {display:none}
- #tripLedger td.item {min-width:0;overflow-wrap:anywhere}
- #tripLedger td.item strong {font-size:14px;line-height:1.55}
- #tripLedger td.item span {font-size:11px;line-height:1.6}
- #tripLedger td:last-child {flex-direction:row;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line);font-size:16px}
- #tripLedger td input.money,#tripLedger td select {width:100%;min-width:0;max-width:100%;font-size:16px;min-height:40px}
- #tripLedger td input[type=checkbox] {margin:10px 0;width:20px;height:20px}
- #tripLedger .expense-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #tripLedger .expense-fields input,#tripLedger .expense-fields select {font-size:16px;min-height:42px}
- #tripLedger .sumline {font-size:13px;gap:6px}
-}
-
-/* Quick mobile entry: name and amount stay visible; other fields expand. */
-#tripLedger .expense-summary,#tripLedger .expense-mobile-fields {display:none}
-@media(max-width:720px){
- #tripLedger tbody tr {grid-template-columns:minmax(0,1fr) 105px;gap:6px 10px;padding:10px 0;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;align-items:start}
- #tripLedger tbody tr td {display:none}
- #tripLedger tbody tr td.item {display:block;grid-column:1;grid-row:1;min-width:0}
- #tripLedger tbody tr td.item strong {font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
- #tripLedger tbody tr td.item>span {display:none}
- #tripLedger tbody tr td:nth-child(4) {display:flex;grid-column:2;grid-row:1;align-self:start;padding-top:1px}
- #tripLedger tbody tr td:nth-child(4)::before {display:none}
- #tripLedger td input.money {min-height:38px;height:38px;padding:6px 7px;font-size:16px;border-radius:7px}
- #tripLedger .expense-summary {display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:2px}
- #tripLedger .expense-summary small {font-size:10px;color:var(--muted);line-height:1.4}
- #tripLedger .expense-summary button {padding:4px 0 4px 8px;min-height:28px;border:0;background:transparent;color:var(--accent);font-size:11px;flex:none}
- #tripLedger tbody tr.expense-expanded {padding:12px 0;row-gap:10px}
- #tripLedger tbody tr.expense-expanded td.item {grid-column:1/-1;grid-row:1}
- #tripLedger tbody tr.expense-expanded td.item strong {display:block}
- #tripLedger tbody tr.expense-expanded td:nth-child(3),#tripLedger tbody tr.expense-expanded td:nth-child(5),#tripLedger tbody tr.expense-expanded td:nth-child(6),#tripLedger tbody tr.expense-expanded td:last-child {display:flex;grid-column:auto;grid-row:auto}
- #tripLedger tbody tr.expense-expanded td:nth-child(4) {grid-column:2;grid-row:2}
- #tripLedger tbody tr.expense-expanded td:nth-child(4)::before {display:block}
- #tripLedger tbody tr.expense-expanded td:last-child {grid-column:1/-1}
- #tripLedger tr.expense-expanded .expense-mobile-fields {display:grid;gap:8px;margin-top:8px}
- #tripLedger .expense-mobile-fields label {display:grid;gap:3px;font-size:11px;color:var(--muted)}
- #tripLedger .expense-mobile-fields input,#tripLedger .expense-mobile-fields textarea {width:100%;min-width:0;font-size:16px;padding:7px}
- #tripLedger .expense-mobile-fields textarea {min-height:65px;line-height:1.5}
- #tripLedger .expense-fields label:last-child {grid-column:1/-1}
- #tripLedger .new-expense {padding:12px}
- #tripLedger .budget-banner {gap:5px}
- #tripLedger .bmetric {padding:8px}
- #tripLedger .budget-tools {gap:5px;margin:10px 0}
 }
 
 /* Denser phone layout keeps the journey and paired checklist in view. */
@@ -257,16 +155,12 @@
  #planner .planner-tabs{gap:4px;margin:7px 0 9px}
  #planner .plan-tab{padding:7px 3px;min-height:34px;font-size:12px;border-radius:8px}
  #planner .packing-help{margin:0 0 6px;font-size:11px;line-height:1.45}
- #packingGroups{gap:8px}
- .preparation-table caption{padding:8px 9px}
- .preparation-table th,.preparation-table td{padding:6px 5px}
- .preparation-table .packing-variant{margin-bottom:3px}
  .trip-journal .mobile-nav{padding:3px;left:5px;right:5px;border-radius:12px}
  .trip-journal .mobile-nav button{min-height:34px;padding:5px 2px}
  #tripJournal .section{padding:12px 0}
- #tripJournal .section-head,#tripLedger .section-head{padding-bottom:7px;margin-bottom:12px}
- #tripJournal .section-title,#tripLedger .section-title{font-size:18px}
- #tripJournal .section-num,#tripLedger .section-num{font-size:14px}
+ #tripJournal .section-head{padding-bottom:7px;margin-bottom:12px}
+ #tripJournal .section-title{font-size:18px}
+ #tripJournal .section-num{font-size:14px}
  #tripJournal .intro{margin:10px 0}
  #tripJournal .day{padding:14px 0}
  #tripJournal .day h3{font-size:18px;margin:3px 0 8px}
@@ -277,4 +171,152 @@
  #tripJournal .day-photos{gap:8px;margin:12px 0}
  #tripJournal figcaption{font-size:11px;line-height:1.45;margin-top:4px}
  .journal-shortcuts{margin:8px 0}
+}
+
+/* A statement by default, a single draft while editing. */
+#panel-budget{--book:#175c57;--book-ink:#18383a;--book-muted:#627575;--book-line:#e5ebe8;--book-mint:#e5f3ed}
+#tripLedger{color:var(--book-ink);line-height:1.5;font-variant-numeric:tabular-nums}
+#tripLedger [hidden]{display:none!important}
+#tripLedger :is(h2,h3,h4,p){margin:0}
+#tripLedger :is(input,textarea,select,button){color:inherit;font:inherit}
+#tripLedger button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;background:none;border:0}
+#tripLedger :focus-visible{outline:2px solid var(--book);outline-offset:2px}
+#tripLedger svg:not(.ledger-sky){width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tripLedger .ledger-overview{background:linear-gradient(112deg,#123f43 5%,#1e625f 70%,#387a72);color:#fff;border-radius:18px;position:relative;overflow:hidden;padding:21px 25px}
+#tripLedger .ledger-sky{position:absolute;right:0;top:0;height:100%;max-width:60%;color:#e0f7e8;opacity:.79;pointer-events:none}
+#tripLedger .ledger-total,#tripLedger .ledger-split{position:relative}
+#tripLedger .ledger-total h2{font-size:13px;font-weight:500;color:#d5eee6;letter-spacing:.05em}
+#journal-grandTotal{display:block;font-size:clamp(30px,6vw,39px);font-weight:550;line-height:1.25;letter-spacing:-.035em;margin:4px 0 14px}
+#tripLedger .ledger-split{display:flex;color:#d7eae6;font-size:12px}
+#tripLedger .ledger-split>div{min-width:0;overflow-wrap:anywhere}
+#tripLedger .ledger-split>div+div{padding-left:22px;margin-left:22px;border-left:1px solid #fff4}
+#tripLedger .ledger-split strong{font-size:16px;font-weight:550;color:white;display:block}
+#tripLedger .ledger-options{display:flex;justify-content:space-between;align-items:flex-start;gap:0 10px;flex-wrap:wrap;color:var(--tx-muted,var(--ink2));padding:0 4px}
+#tripLedger .ledger-options summary{display:flex;gap:6px;align-items:center;min-height:42px;cursor:pointer;font-size:12px;list-style:none}
+#tripLedger .ledger-options summary::-webkit-details-marker{display:none}
+#tripLedger .ledger-options summary::after{content:"";width:5px;height:5px;transform:translateY(-2px) rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0;transition:transform .15s}
+#tripLedger .ledger-options details[open] summary::after{transform:translateY(1px) rotate(225deg)}
+#tripLedger .ledger-options summary svg{width:15px;height:15px}
+#tripLedger .ledger-options details[open]{flex-basis:100%;min-width:0}
+#tripLedger .ledger-storage{margin-left:auto;font-size:13px}
+#tripLedger .ledger-storage:not([open]){text-align:right}
+#tripLedger .budget-viz,#tripLedger .budget-tools{background:white;border:0;border-radius:16px;color:var(--book-ink);padding:16px}
+#tripLedger .budget-tools{display:flex;flex-wrap:wrap;gap:9px;margin:7px 0 14px;font-size:13px}
+#tripLedger .budget-tools button{min-height:40px;padding-inline:10px;color:var(--book);background:var(--book-mint);border-radius:9px}
+#tripLedger #journal-resetBudget{color:#974529;background:#fff3eb}
+#tripLedger .fx{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}
+#tripLedger .fx input{font-size:16px;background:#f3f6f5;border:none;border-radius:7px;padding:6px;width:96px}
+#tripLedger .save-status:not(.save-warning){position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#tripLedger .save-warning{position:sticky;top:0;z-index:5;padding:10px;background:#fff3eb;color:#8d3717;font-size:13px;font-weight:600;border-radius:8px}
+#tripLedger .statement{background:white;border-radius:18px;overflow:clip;padding:0 22px}
+#tripLedger .ledger-heading{display:flex;align-items:center;gap:8px;padding:13px 0;position:sticky;top:0;z-index:1;background:white}
+#tripLedger .ledger-heading h3{margin-right:auto;font-size:17px;letter-spacing:.01em}
+#tripLedger .ledger-heading h3 small{font-size:12px;font-weight:400;color:var(--book-muted);white-space:nowrap;margin-left:4px}
+#tripLedger #journal-find{width:38px;height:38px;color:var(--book-muted);border-radius:50%}
+#tripLedger #journal-find[aria-expanded=true]{background:var(--book-mint);color:var(--book)}
+#tripLedger #journal-addRow,#journal-newExpense [type=submit]{background:var(--book);color:white;min-height:38px;padding:0 15px;gap:4px;font-size:14px;font-weight:550;border-radius:22px}
+#tripLedger #journal-addRow svg{width:16px;height:16px;stroke-width:2.2}
+#tripLedger #journal-search{scroll-margin-block:78px 90px;width:100%;font-size:16px;min-width:0;padding:10px 12px;background:#f3f6f5;border-radius:10px;border:none;margin:0 0 12px}
+#journal-search::placeholder{font-size:13px}
+#tripLedger :is(#journal-matches,#journal-addStatus):not(:empty){font-size:13px;color:var(--book);padding:0 0 12px;overflow-wrap:anywhere}
+#tripLedger .expense-group{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--book);background:#eef5f1;padding:9px 12px;border-radius:9px;font-weight:600}
+#tripLedger .expense-row:not([hidden])+.expense-group{margin-top:7px}
+#tripLedger .expense-group svg{width:17px;height:17px}
+#tripLedger .expense-group span{margin-left:auto;font-size:13px;font-weight:550}
+#tripLedger .expense-row{width:100%;display:flex;gap:12px;line-height:1.45;justify-content:space-between;text-align:left;font-size:14px;min-height:55px;padding:11px 10px;scroll-margin-block:72px 85px}
+#tripLedger .expense-row+.expense-row{border-top:1px solid var(--book-line)}
+#tripLedger .expense-label{overflow-wrap:anywhere;text-wrap:pretty}
+#tripLedger .expense-label small{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 4px;border-radius:4px;background:#fbf2e5;font-size:10px;color:#866334}
+#tripLedger .expense-print-note{display:none}
+#tripLedger .expense-value{font-weight:550;font-size:15px;text-align:right;white-space:nowrap}
+#tripLedger .expense-value small{display:block;font-size:11px;font-weight:400;color:var(--book-muted);margin-top:1px}
+#tripLedger .unincluded{color:var(--book-muted)}
+#tripLedger .unincluded strong{text-decoration:line-through}
+#tripLedger .sumline{border-top:1px solid var(--book-line);font-size:13px;padding:16px 8px;display:flex;justify-content:space-between;align-items:center}
+#tripLedger .statement:has(#journal-matches:not(:empty)) .sumline{display:none}
+#tripLedger .sumline b{font-size:17px}
+#panel-budget>details{color:var(--tx-muted,var(--ink2));font-size:13px;padding:14px 4px}
+#panel-budget>details summary{cursor:pointer;min-height:38px}
+#panel-budget>details .budget-grid{color:var(--ink)}
+
+/* The dialog is a bottom sheet on phones and a centered editor on larger screens. */
+html:has(#journal-editor[open]){overflow:hidden}
+#journal-editor{border:none;border-radius:24px;padding:0;max-width:100%;width:460px;max-height:92vh;max-height:92dvh;color:var(--book-ink);background:#fff;box-shadow:0 20px 80px #03282130;overscroll-behavior:contain}
+#journal-editor::backdrop{background:#0c262c66;backdrop-filter:blur(3px)}
+#journal-newExpense{padding:0 22px}
+#journal-newExpense header{display:flex;justify-content:space-between;align-items:center;padding:17px 0 11px}
+#journal-newExpense h3{font-size:19px}
+#tripLedger #journal-editorTitle:focus{outline:none}
+#tripLedger #journal-cancelExpense{width:36px;height:36px;background:#f3f6f5;color:var(--book-muted);border-radius:50%}
+#journal-newExpense .expense-amount{display:flex;align-items:center;gap:10px;min-height:60px}
+#journal-newExpense .expense-amount>label{display:flex;flex:1;gap:6px;align-items:baseline;font-size:23px;font-weight:500;min-width:0}
+#tripLedger #journal-newExpense :is(input,textarea,select){margin:0;border:0;padding:0;background:none;box-shadow:none;min-width:0;min-height:0;line-height:1.35;border-radius:0}
+#tripLedger #journal-newExpense :is(input,textarea)::placeholder{color:#859495;font-size:14px;font-weight:400}
+#tripLedger #journal-newExpense [name=amount]{width:100%;color:var(--book-ink);font-size:clamp(26px,8.4vw,36px);font-weight:550;letter-spacing:-.03em;appearance:textfield}
+#tripLedger #journal-newExpense [name=amount]::placeholder{font-size:inherit;color:#a6b7b4}
+#journal-newExpense [type=number]::-webkit-inner-spin-button,#journal-newExpense [type=number]::-webkit-outer-spin-button{appearance:none}
+#journal-newExpense .currency-choice{position:relative;display:flex;flex:none;padding:3px;border-radius:10px;background:#eff3f1;gap:1px}
+#journal-newExpense :is(.currency-choice,.expense-categories) label{cursor:pointer;position:relative;display:grid;place-items:center;color:var(--book-muted);font-size:12px}
+#journal-newExpense [type=radio]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#journal-newExpense label:has([type=radio]:focus-visible){outline:2px solid var(--book);outline-offset:2px}
+#journal-newExpense .currency-choice label{min-width:50px;padding:7px;border-radius:8px;font-size:12px}
+#journal-newExpense .currency-choice label:has(:checked){background:white;box-shadow:0 1px 4px #12312d1c;color:var(--book);font-weight:600}
+#journal-conversion:not(:empty){display:block;color:var(--book);font-size:12px;padding:0 0 10px}
+#journal-newExpense :is(.entry-line,.entry-settings){border-top:1px solid var(--book-line);display:flex;gap:20px;min-height:53px;align-items:center;font-size:14px}
+#journal-newExpense .entry-line{color:var(--book-muted);white-space:nowrap}
+#tripLedger #journal-newExpense .entry-line :is(input,textarea){display:block;flex:1;width:100%;padding:9px 0;font-size:16px;color:var(--book-ink);resize:none;field-sizing:content;max-height:120px}
+#tripLedger #journal-newExpense :is([name=amount],.entry-line input,.entry-line textarea):focus{outline:none}
+#journal-newExpense :is(.entry-line,.expense-amount):focus-within{box-shadow:0 1.5px var(--book)}
+#journal-newExpense .expense-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:12px 0;border-top:1px solid var(--book-line)}
+#journal-newExpense .expense-categories label{padding:9px 0;gap:5px;background:#f6f8f7;border-radius:12px}
+#journal-newExpense .expense-categories label:has(:checked){background:var(--book-mint);font-weight:600;color:var(--book);box-shadow:inset 0 0 0 1px #9bc8b8}
+#journal-newExpense .expense-categories svg{width:21px;height:21px}
+#journal-newExpense .entry-settings{justify-content:space-between;gap:8px;font-size:13px}
+#journal-newExpense .entry-status{display:flex;min-width:0;align-items:center;position:relative}
+#journal-newExpense .entry-status::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg);position:absolute;right:4px;pointer-events:none}
+#tripLedger #journal-newExpense select{appearance:none;max-width:100%;height:42px;cursor:pointer;padding:0 20px 0 0;font-size:13px}
+#journal-newExpense .entry-include{display:flex;flex:none;align-items:center;gap:8px;cursor:pointer}
+#tripLedger #journal-newExpense [type=checkbox]{appearance:none;width:36px;height:22px;background:#cfd8d6;border-radius:20px;padding:3px;cursor:pointer}
+#tripLedger #journal-newExpense [type=checkbox]::before{content:"";display:block;width:16px;height:16px;background:white;box-shadow:0 1px 3px #0002;border-radius:50%}
+#tripLedger #journal-newExpense [type=checkbox]:checked{background:var(--book)}
+#tripLedger #journal-newExpense [type=checkbox]:checked::before{transform:translateX(14px)}
+#journal-newExpense footer{background:white;position:sticky;bottom:0;padding:9px 0 max(18px,env(safe-area-inset-bottom))}
+#tripLedger #journal-newExpense [type=submit]{min-height:46px;font-size:16px;border-radius:14px;width:100%}
+@media(hover:hover){
+ #tripLedger :is(.expense-row,#journal-find):hover{background:#f6f9f8}
+ #tripLedger #journal-addRow:hover,#tripLedger #journal-newExpense [type=submit]:hover{background:#114741}
+ #journal-newExpense .expense-categories label:hover{color:var(--book);background:var(--book-mint)}
+}
+@media(max-width:720px){
+ #tripLedger .ledger-overview{padding:16px 18px;border-radius:16px}
+ #tripLedger .ledger-split strong{font-size:15px}
+ #tripLedger .ledger-split>div+div{padding-left:16px;margin-left:16px}
+ #tripLedger .ledger-sky{max-width:54%}
+ #tripLedger .statement{padding:0 13px;border-radius:16px}
+ #tripLedger .ledger-heading{padding:10px 0;gap:3px}
+ #tripLedger .expense-row{padding:11px 5px;gap:8px;min-height:52px;font-size:13px}
+ #tripLedger .expense-value{font-size:14px}
+ #tripLedger .expense-group{padding:8px}
+ #tripLedger #journal-addRow{padding-inline:12px;font-size:13px}
+ #tripLedger .budget-viz-flex{gap:14px}
+ #tripLedger .donut{width:150px;height:150px}
+ #tripLedger .donut-core{width:110px;height:110px}
+ #tripLedger .donut-core b{font-size:14px}
+ #tripLedger .legend-line{padding:7px 0;font-size:12px}
+ #journal-editor{width:100%;margin:auto auto 0;border-radius:23px 23px 0 0;max-height:97vh;max-height:97dvh}
+ #journal-newExpense{padding:0 18px}
+}
+@media(max-width:360px){
+ #tripLedger .statement{padding:0 10px}
+ #tripLedger .ledger-heading h3{font-size:15px}
+ #tripLedger .expense-row{font-size:12px}
+ #journal-newExpense{padding:0 12px}
+ #journal-newExpense .expense-categories{gap:5px}
+ #journal-newExpense .expense-categories label{font-size:11px}
+}
+@media print{
+ #tripLedger :is(.ledger-options,.ledger-heading button,.save-status,#journal-searchBox,#journal-editor,.ledger-sky){display:none}
+ #tripLedger .ledger-overview,#tripLedger .ledger-overview *{background:white;color:black}
+ #tripLedger .expense-print-note{display:block;font-size:11px;color:#536665}
+ #tripLedger .expense-row{break-inside:avoid}
 }

@@ -1,4 +1,4 @@
-/* TravelFilm 20261202-r1. Public-photo presentation only; no storage or network API. */
+/* TravelFilm 20261213-r1. Public-photo presentation only; no storage or network API. */
 (() => {
   'use strict';
 
@@ -53,6 +53,7 @@
       index = Math.max(0, Math.min(frames.length - 1, next));
       move(index, animate);
       const frame = frames[index];
+      viewport.classList.toggle('tf-portrait', !!track.children[index]?.classList.contains('tf-portrait'));
       caption.textContent = `${String(index + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')} · ${frame.caption || frame.alt || ''}`;
       viewport.setAttribute('aria-label', `查看原图：${frame.alt || frame.caption || ''}；左右方向键切换照片`);
       [...rail.children].forEach((button, i) => {
@@ -104,6 +105,15 @@
           const frameElement = document.createElement('span');
           frameElement.className = 'tf-frame';
           const image = new Image();
+          // Full-height portraits need a different crop from panoramic frames.
+          image.addEventListener('load', () => {
+            if (frameElement.parentNode !== track || image.naturalWidth >= image.naturalHeight) return;
+            frameElement.classList.add('tf-portrait');
+            if (i === index) viewport.classList.add('tf-portrait');
+            const backdrop = image.cloneNode();
+            backdrop.className = 'tf-backdrop';
+            frameElement.prepend(backdrop);
+          }, { once: true });
           image.src = frame.src;
           image.alt = '';
           image.draggable = false;
@@ -296,5 +306,5 @@
     };
   }
 
-  window.TravelFilm = Object.freeze({ mount, version: '20261202-r1' });
+  window.TravelFilm = Object.freeze({ mount, version: '20261213-r1' });
 })();

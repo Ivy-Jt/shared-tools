@@ -19,8 +19,8 @@ export class TripCloudSync {
     this.imported = false;
   }
   get dirty() { return !same(this.current, this.base); }
-  status(kind, message) {
-    this.onStatus({ kind, message, loggedIn: Boolean(this.key && this.ready), conflicts: this.conflicts, imported: this.imported });
+  status(kind, message, feedback = true) {
+    this.onStatus({ kind, message, feedback, loggedIn: Boolean(this.key && this.ready), conflicts: this.conflicts, imported: this.imported });
   }
   cache() {
     try {
@@ -50,14 +50,14 @@ export class TripCloudSync {
       this.restoreCache();
       if (this.ready) { this.onChange(clone(this.current)); this.onEditable(true); }
       await this.sync();
-    } else this.status('signedout', '登录后可编辑并跨设备保存');
+    } else this.status('signedout', '登录后可编辑并跨设备保存', false);
     this.interval = setInterval(() => {
       if (document.visibilityState === 'visible' && this.key && !this.conflicts.length) this.sync();
     }, 30000);
     window.addEventListener('online', () => { if (this.key) this.sync(); });
     window.addEventListener('focus', () => { if (this.key && !this.conflicts.length) this.sync(); });
     window.addEventListener('beforeunload', event => {
-      if (this.key && (this.dirty || this.busy)) { event.preventDefault(); event.returnValue = ''; }
+      if ((this.key || this.cacheFailed) && this.dirty) { event.preventDefault(); event.returnValue = ''; }
     });
   }
   async login(key, remember) {
@@ -65,8 +65,6 @@ export class TripCloudSync {
     key = key.trim();
     if (!/^jt_[A-Za-z0-9_-]{43}$/.test(key)) { this.status('signedout', '请填写完整的旅行登录码'); return; }
     this.key = key;
-    this.restoreCache();
-    if (this.ready) this.onChange(clone(this.current));
     const ok = await this.sync();
     if (ok) {
       try {
@@ -79,15 +77,20 @@ export class TripCloudSync {
   }
   logout() {
     if (this.busy) return;
+    this.clearSession();
+    this.status('signedout', this.cacheFailed && this.dirty ? '已退出，修改仅在当前页面，请保持页面打开并重新登录' : '已退出；登录后可继续编辑');
+  }
+  clearSession() {
     clearTimeout(this.timer);
-    this.cache();
+    // Edits are cached as they happen. A stale tab must not overwrite a newer draft at logout.
+    if (this.cacheFailed && this.dirty) this.cache();
     try { localStorage.removeItem(LOGIN_STORE); sessionStorage.removeItem(LOGIN_STORE); } catch { /* No saved credential. */ }
     this.key = '';
     this.ready = false;
     this.conflicts = [];
+    this.conflictRemote = null;
     this.onEditable(false);
     this.onChange(emptyState());
-    this.status('signedout', '已退出；登录后可继续编辑');
   }
   async request(method, body) {
     const response = await fetch(this.url, {
@@ -136,6 +139,9 @@ export class TripCloudSync {
     let success = false;
     try {
       const remote = await this.request('GET');
+      // Manual sign-in must verify the key before exposing a previous session's draft.
+      // Keep newer in-memory edits if writing to browser storage failed.
+      if (!this.ready && !this.cacheFailed) this.restoreCache();
       if (!this.reconcile(remote)) return true;
       if (this.dirty) {
         const sent = clone(this.current);
@@ -156,12 +162,11 @@ export class TripCloudSync {
         success = this.reconcile(error.latest);
         if (success) this.status('pending', '正在合并其他设备的修改…');
       } else if (error.status === 401) {
-        this.key = '';
-        this.onEditable(false);
-        try { localStorage.removeItem(LOGIN_STORE); sessionStorage.removeItem(LOGIN_STORE); } catch { /* Retain the draft. */ }
-        this.status('signedout', '登录码无效或已更换，请重新登录；未上传修改仍保留');
+        this.clearSession();
+        this.status('signedout', this.cacheFailed && this.dirty ? '登录已失效，修改仅在当前页面，请保持页面打开并重新登录' : '登录码无效或已更换，请重新登录');
       } else {
-        this.status('error', this.dirty ? '尚未保存到云端；修改已留在本机，请重试' : '暂时无法连接云端，请重试');
+        const pending = this.cacheFailed ? '修改仅在当前页面，请保持页面打开并重试' : '修改已暂存在本机，联网后重试';
+        this.status('error', this.dirty ? pending : '暂时无法连接云端，请重试');
       }
       return false;
     } finally {

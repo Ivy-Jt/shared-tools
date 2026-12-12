@@ -20,3 +20,40 @@
 @media(max-width:540px){.tf-thumb{height:53px;width:60px;flex-basis:52px}.tf-film .tf-caption{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.tf-track{transition:none!important;will-change:auto}}
 @media print{.tf-film{display:none!important}}
+
+/* Keep original photos inside the visible screen, including landscape phones. */
+dialog.journal-lightbox[open] {
+  width:min(94vw,1100px); max-height:94dvh; padding:12px; overflow:auto;
+  background:#102b32; color:#fff; border-radius:14px;
+}
+body:has(dialog.journal-lightbox[open]) {overflow:hidden}
+.journal-lightbox .viewer-tools {display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.journal-lightbox .viewer-tools button {margin:0;min-width:42px;min-height:42px;padding:6px 12px;border:1px solid #ffffff52;color:white;background:#ffffff0d;border-radius:10px;font-size:18px}
+.journal-lightbox .viewer-tools button:last-child {margin-left:auto;font-size:13px}
+.journal-lightbox .viewer-tools button:disabled {opacity:.35}
+dialog.journal-lightbox img {width:100%;max-width:100%;height:calc(94vh - 132px);height:calc(94dvh - 132px);object-fit:contain;touch-action:pan-y pinch-zoom;user-select:none}
+dialog.journal-lightbox p {font-size:14px;line-height:1.5}
+@media print {
+  #panel-memories, #panel-budget {display:block!important}
+  #tripJournal img {break-inside:avoid}
+  .journal-lightbox {display:none!important}
+}
+
+.tf-backdrop{display:none}
+@media screen and (min-width:901px) {
+  .tf-frame.tf-portrait{position:relative}
+  .tf-frame.tf-portrait .tf-backdrop{
+    display:block;position:absolute;inset:0;
+    filter:blur(30px) brightness(.65);transform:scale(1.2)!important
+  }
+  .tf-frame.tf-portrait img:last-child {
+    position:absolute;right:0;top:0;height:100%;width:45%;
+    object-fit:contain!important;object-position:center!important
+  }
+  #tripExperience .tx-stage .tx-photo-title{right:48%;bottom:48%}
+  #tripExperience .tx-stage .tx-dates{
+    grid-template-columns:repeat(4,minmax(0,1fr));left:30px;right:49%;bottom:24px
+  }
+  #tripExperience .tx-stage .tx-dates button{padding:7px 4px}
+  #tripExperience .tx-stage .tx-shade{background:linear-gradient(90deg,#00131e96,transparent 62%)}
+}

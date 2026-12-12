@@ -6,11 +6,11 @@
 <meta name="description" content="JT &amp; QX 的 2026 马尔代夫与曼谷旅行计划、旅途中工作台和旅行回忆。">
 <meta name="theme-color" content="#f5f2eb">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../app.css?v=20261013-r3">
-<link rel="stylesheet" href="../../journal.css?v=20261013-r2">
+<link rel="stylesheet" href="../../app.css?v=20261213-r2">
+<link rel="stylesheet" href="../../journal.css?v=20261213-r2">
 <link rel="stylesheet" href="./cover.css?v=20261007-cover-ozen">
-<link rel="stylesheet" href="../../trip-experience.css?v=20261201-r1">
-<link rel="stylesheet" href="../../travel-film.css?v=20261202-r1">
+<link rel="stylesheet" href="../../trip-experience.css?v=20261213-r2">
+<link rel="stylesheet" href="../../travel-film.css?v=20261213-r1">
 <title>JT &amp; QX's Global Trips · Maldives × Bangkok</title>
 </head>
 <body class="trip-journal" data-trip-source="./trip.json">
@@ -49,7 +49,7 @@
 
   <section class="cloud-bar" id="cloudBar" data-status="loading" aria-label="云端同步">
     <div class="cloud-line"><span id="cloudStatus" role="status" aria-live="polite">正在连接云端…</span><div id="cloudActions" class="cloud-actions" hidden><button id="cloudRefresh">刷新 / 重试</button><button id="cloudImport" hidden>导入本机旧记录</button><button id="cloudLogout">退出</button></div></div>
-    <details id="cloudLoginPanel"><summary>登录以编辑</summary><form id="cloudLoginForm"><input type="hidden" name="username" autocomplete="username" value="JT"><label for="cloudKey">旅行登录码</label><div class="cloud-login-row"><input id="cloudKey" name="password" type="password" autocomplete="current-password" placeholder="输入专用旅行登录码" required><button id="cloudLogin" type="submit" disabled>连接</button></div><label class="cloud-remember"><input id="cloudRemember" type="checkbox" checked>记住这台设备</label><small>使用同一个登录码，可在手机和电脑继续编辑。</small></form></details>
+    <details id="cloudLoginPanel"><summary>登录以同步</summary><form id="cloudLoginForm"><input type="hidden" name="username" autocomplete="username" value="JT"><label for="cloudKey">旅行登录码</label><div class="cloud-login-row"><input id="cloudKey" name="password" type="password" autocomplete="current-password" placeholder="输入专用旅行登录码" required><button id="cloudLogin" type="submit" disabled>连接</button></div><label class="cloud-remember"><input id="cloudRemember" type="checkbox" checked>记住这台设备</label><small>手机和电脑用同一个登录码。</small></form></details>
     <div id="cloudConflict" class="cloud-conflict" hidden><p>这些项目在其他设备也有修改：<span id="cloudConflictNames"></span></p><button id="cloudUseRemote">采用云端内容</button><button id="cloudUseLocal">保留我的修改</button></div>
   </section>
 
@@ -74,7 +74,7 @@
     <aside class="section-card card"><div class="section-head"><div><h3>准备进度</h3><small>Plans &amp; Status</small></div><span id="overallPct" class="pill">—</span></div><div class="status-list" id="statusList"></div></aside>
   </section>
 
-  <section class="timeline-card card" id="timelineSection"><div class="section-head"><div><h3>行程时间线 <small>Timeline</small></h3><small>大节点保持清楚，不让攻略淹没旅行</small></div><span class="pill">Trip 001</span></div><div class="timeline" id="timeline"></div></section>
+  <section class="timeline-card card" id="timelineSection"><div class="section-head"><div><h3>行程时间线 <small>Timeline</small></h3></div><span class="pill">Trip 001</span></div><div class="timeline" id="timeline"></div></section>
 
   <section class="planner card" id="planner">
     <div class="section-head"><div><h3>我们的旅程</h3></div><span class="pill">JT × QX</span></div>
@@ -82,9 +82,9 @@
     <div class="panel active" id="panel-itinerary"><div class="itinerary-grid"><div><section class="room-journey" aria-label="OZEN 四晚房型"><h4>OZEN · 四晚，三种房间</h4><div id="roomJourney"></div></section><div class="day-list" id="dayList"></div></div><div class="aside-note" id="principles"></div></div></div>
     <div class="panel" id="panel-hotels"><div class="known-booking" id="maldivesBooking"></div><div class="section-head" style="margin-top:12px"><div><h3 style="font-size:17px">Bangkok · 已订酒店</h3><small id="bangkokPriceNote"></small></div></div><div class="hotel-grid" id="hotelGrid"></div><div class="challenge" id="decisionNote"></div></div>
     <div class="panel" id="panel-packing"><p class="packing-help">左右对照，各自准备；共同物品带一份。</p><p id="readinessNote" class="packing-help"></p><div class="check-grid" id="packingGroups"></div></div>
-    <div class="panel" id="panel-budget"><section id="tripLedger" aria-label="旅行费用账本"><p role="status">正在载入费用账本…</p></section><details><summary>行前预算与原有同步记录</summary><div class="budget-grid"><div class="budget-list" id="budgetList"></div><div class="total-box"><div class="eyebrow">Trip Budget</div><div class="big" id="budgetTotal">—</div><p id="budgetNote"></p></div></div></details></div>
+    <div class="panel" id="panel-budget"><section id="tripLedger" aria-label="旅行费用账本"><p role="status">正在载入费用账本…</p></section><details><summary>行前预算 · 登录后同步</summary><div class="budget-grid"><div class="budget-list" id="budgetList"></div><div class="total-box"><div class="eyebrow">Trip Budget</div><div class="big" id="budgetTotal">—</div><p id="budgetNote"></p></div></div></details></div>
     <div class="panel" id="panel-todos"><div class="todo-grid" id="todoGroups"></div></div>
-    <div class="panel" id="panel-memories"><section id="photoAlbum" class="photo-album"><h3>添加我们的照片</h3><p>登录后，按日期添加我们的照片。</p><p data-photo-status role="status">登录后可查看和上传私人照片</p><form hidden><label>照片<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" required></label><label>放在哪里<select aria-label="照片日期"><option value="cover">旅行封面</option></select></label><label>一句描述<input type="text" maxlength="300" placeholder="这一刻，想记住什么"></label><button type="submit">上传照片</button><small>自动压缩，最多 24 张；最新封面会显示在页面顶部。</small></form><button type="button" data-photo-refresh hidden>刷新相册</button><div data-photo-gallery class="photo-gallery"></div></section><div class="journal-shortcuts"><button type="button" data-jump-panel="budget">旅行账本</button><a href="#photoAlbum">添加照片</a></div><section id="tripJournal" aria-label="八天完整游记"><p role="status">正在载入完整游记…</p></section><div class="memory-grid" id="memoryGrid"></div></div>
+    <div class="panel" id="panel-memories"><section id="photoAlbum" class="photo-album"><h3>我们的照片</h3><p data-photo-status role="status">登录后可查看和上传私人照片</p><form hidden><label>照片<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" required></label><label>放在哪里<select aria-label="照片日期"><option value="cover">旅行封面</option></select></label><label>一句描述<input type="text" maxlength="300" placeholder="这一刻，想记住什么"></label><button type="submit">上传照片</button><small>自动压缩，最多 24 张；最新封面会显示在页面顶部。</small></form><button type="button" data-photo-refresh hidden>刷新相册</button><div data-photo-gallery class="photo-gallery"></div></section><div class="journal-shortcuts"><button type="button" data-jump-panel="budget">旅行账本</button><a href="#photoAlbum">添加照片</a></div><section id="tripJournal" aria-label="八天完整游记"><p role="status">正在载入完整游记…</p></section><div class="memory-grid" id="memoryGrid"></div></div>
   </section>
 
   <div class="load-error" id="appError" hidden></div>
@@ -92,9 +92,9 @@
 </div>
 
 <nav class="mobile-nav" aria-label="手机工作区导航"><button class="active" data-action="overview">首页</button><button data-panel="itinerary">行程</button><button data-panel="budget">预算</button><button data-panel="packing">清单</button><button data-panel="memories">回忆</button></nav>
-<script src="../../travel-film.js?v=20261202-r1" defer></script>
-<script src="../../trip-experience.js?v=20261202-r1" defer></script>
-<script type="module" src="../../journal.mjs?v=20261012-r5"></script>
-<script src="../../app.js?v=20261013-r3" defer></script>
+<script src="../../travel-film.js?v=20261213-r1" defer></script>
+<script src="../../trip-experience.js?v=20261213-r2" defer></script>
+<script type="module" src="../../journal.mjs?v=20261213-r2"></script>
+<script src="../../app.js?v=20261213-r2" defer></script>
 </body>
 </html>

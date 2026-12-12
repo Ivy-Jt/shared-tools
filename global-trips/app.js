@@ -9,6 +9,9 @@
   let legacyPatch;
   let preparationRows;
   let packingEntries;
+  let packingCards;
+  let packingFilter;
+  let todoFilter;
   let editingEnabled = false;
 
   const $ = selector => document.querySelector(selector);
@@ -134,7 +137,7 @@
     const maldives = trip.hotels.maldives;
     $('#maldivesBooking').innerHTML = `<h4>✓ Maldives · ${escapeHtml(maldives.name)} <span class="pill ok" style="float:right">${escapeHtml(maldives.statusLabel)}</span></h4><div>${escapeHtml(maldives.dateDisplay)} · ${escapeHtml(maldives.summary)} · 合同价 ${money(maldives.priceCny)}</div><div class="room-seq">${maldives.rooms.map(room => `<div class="room"><b>${escapeHtml(room.dates)}</b><br>${escapeHtml(room.name)}</div>`).join('')}</div>`;
     const bangkok = trip.hotels.bangkok;
-    $('#bangkokPriceNote').textContent = bangkok.status === 'confirmed' ? '已确认预订；房费未提供，不用旧候选估价代替。' : bangkok.priceNote;
+    $('#bangkokPriceNote').textContent = bangkok.status === 'confirmed' ? '' : bangkok.priceNote;
     $('#hotelGrid').innerHTML = bangkok.status === 'confirmed'
       ? `<div class="known-booking hotel-confirmed"><h4>✓ ${escapeHtml(bangkok.name)} <span class="pill ok">${escapeHtml(bangkok.statusLabel)}</span></h4><p>${escapeHtml(bangkok.dateDisplay)} · ${bangkok.nights} 晚</p><p>${escapeHtml(bangkok.summary)}</p></div>`
       : bangkok.candidates.map(hotel => `<div class="hotel-card" data-hotel="${escapeHtml(hotel.name)}" data-price="${hotel.priceCny}"><div><h4>${escapeHtml(hotel.displayName)}</h4><div class="rate">${money(hotel.priceCny)} / 晚</div></div><span class="pill">${escapeHtml(hotel.tier)}</span><p>${escapeHtml(hotel.note)}</p><button class="select-hotel">本机试选</button></div>`).join('');
@@ -146,15 +149,83 @@
     return `<details class="preparation-note" hidden><summary>${compact ? '备注' : '备注 · 准备情况'}</summary><textarea maxlength="2000" data-note="prep:${escapeHtml(item.key)}" aria-label="${escapeHtml(item.owner || '')} ${escapeHtml(item.label)}的准备备注" placeholder="例如：已买，周三到货"></textarea><small data-prep-hint="${escapeHtml(item.key)}"></small></details>`;
   }
 
+  // Keep the native picker (keyboard, mobile wheel, accessible name). The
+  // compact text next to it follows the selected option, including cloud edits.
+  function choice(select, kind) {
+    return `<span class="prep-choice ${kind}">${select}<span aria-hidden="true"></span></span>`;
+  }
+
   function packingItem(item) {
 
     const options = Object.entries(packingLabels).map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
-    return `<div class="packing-item" data-preparation-key="${escapeHtml(item.key)}">${item.cellLabel ? `<small class="packing-variant">${escapeHtml(item.cellLabel)}</small>` : ''}<div class="packing-controls">${item.kind === 'task' ? '' : `<select data-packing-status="${escapeHtml(item.key)}" aria-label="${escapeHtml(item.owner)} ${escapeHtml(item.label)}的采购状态"><option value="">待标记</option>${options}</select>`}<label class="packed-toggle"><input type="checkbox" data-key="${escapeHtml(item.key)}" aria-label="${escapeHtml(item.owner)} ${escapeHtml(item.label)}准备好了">已备好</label><label class="packed-toggle review-toggle"><input type="checkbox" data-key="review:${escapeHtml(item.key)}" data-review="${escapeHtml(item.key)}"><span data-review-label="${escapeHtml(item.key)}">对方确认</span></label></div>${preparationNote(item, true)}</div>`;
+    return `<div class="packing-item" data-preparation-key="${escapeHtml(item.key)}">${item.cellLabel ? `<small class="packing-variant">${escapeHtml(item.cellLabel)}</small>` : ''}<div class="packing-controls">${item.kind === 'task' ? '' : choice(`<select data-packing-status="${escapeHtml(item.key)}" aria-label="${escapeHtml(item.owner)} ${escapeHtml(item.label.replace(/^(JT|QX) /, ''))}的采购状态"><option value="">待标记</option>${options}</select>`, 'procurement')}<label class="packed-toggle"><input type="checkbox" data-key="${escapeHtml(item.key)}" aria-label="${escapeHtml(item.owner)} ${escapeHtml(item.label.replace(/^(JT|QX) /, ''))}准备好了">已备好</label><label class="packed-toggle review-toggle"><input type="checkbox" data-key="review:${escapeHtml(item.key)}" data-review="${escapeHtml(item.key)}"><span data-review-label="${escapeHtml(item.key)}">对方确认</span></label></div>${preparationNote(item, true)}</div>`;
 
   }
 
   function checkItem(item, owner) {
-    return `<div class="task-with-note"><label class="check-item"><input type="checkbox" data-key="${escapeHtml(item.key)}" aria-label="${escapeHtml(item.owner || owner)} ${escapeHtml(item.label)}"><span>${escapeHtml(item.label)}</span></label>${preparationNote({ ...item, owner: item.owner || owner }, true)}</div>`;
+    const key = escapeHtml(item.key);
+    return `<div class="task-with-note">
+      <input type="checkbox" id="todo-${key}" data-key="${key}" aria-label="${escapeHtml(item.owner || owner)} ${escapeHtml(item.label)}">
+      <div><label class="check-item" for="todo-${key}">${escapeHtml(item.label)}</label>${preparationNote({ ...item, owner: item.owner || owner }, true)}</div>
+    </div>`;
+  }
+
+  function createPreparationFilter(container, packing) {
+    const action = packing ? '待备' : '待办';
+    const choices = { all: '全部', JT: `JT ${action}`, QX: `QX ${action}` };
+    if (packing) choices.review = '待确认';
+    const bar = document.createElement('div');
+    bar.className = 'prep-filters';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', packing ? '筛选打包清单' : '筛选待办');
+    bar.innerHTML = Object.entries(choices).map(([key, label]) =>
+      `<button type="button" data-filter="${key}" aria-controls="${container.id}">${label}<b></b></button>`
+    ).join('');
+    const empty = document.createElement('p');
+    empty.className = 'prep-no-results';
+    empty.setAttribute('role', 'status');
+    container.before(bar, empty);
+    let selected = 'all';
+    const groups = [...container.querySelectorAll('.preparation-group')];
+    const rows = [...container.querySelectorAll('tbody tr')];
+    function refresh() {
+      const matches = { JT: new Set(), QX: new Set(), review: new Set() };
+      const counts = { JT: 0, QX: 0, review: 0 };
+      for (const card of container.querySelectorAll('.is-pending, .needs-review')) {
+        const row = card.closest('tr');
+        const owner = card.closest('[data-column]').dataset.column;
+        const filter = card.classList.contains('needs-review') ? 'review' : owner;
+        // Both travellers can have a confirmation pending on the very same row.
+        counts[filter]++;
+        matches[filter].add(row);
+      }
+      for (const button of bar.children) {
+        const key = button.dataset.filter;
+        button.setAttribute('aria-pressed', String(key === selected));
+        if (key !== 'all') button.querySelector('b').textContent = counts[key];
+      }
+      // Keep the comparison row and any note being edited in place.
+      const editing = document.activeElement?.closest('textarea[data-note]')?.closest('tr');
+      for (const row of rows) {
+        row.classList.toggle('prep-filtered', selected !== 'all' && row !== editing && !matches[selected].has(row));
+      }
+      for (const group of groups) {
+        group.classList.toggle('prep-filtered', !group.querySelector('tbody tr:not(.prep-filtered)'));
+      }
+      empty.hidden = groups.some(group => !group.classList.contains('prep-filtered'));
+      empty.textContent = empty.hidden ? '' : selected === 'review' ? '暂时没有需要确认的物品' : `${selected === 'all' ? '' : selected + ' '}暂无${action}项`;
+    }
+    bar.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      selected = button.dataset.filter;
+      refresh();
+      if (bar.getBoundingClientRect().top <= 1) container.parentElement.scrollIntoView({ block: 'start' });
+    });
+    container.addEventListener('focusout', event => {
+      if (event.target.matches('textarea[data-note]')) requestAnimationFrame(refresh);
+    });
+    return refresh;
   }
 
   function renderPackingAndTodos() {
@@ -170,21 +241,26 @@
         const entries = sources.flatMap(source => preparationRows(source).map(entry => ({ ...entry, cellLabel: pair?.label === '泳装' ? source.label.replace(/^(JT|QX) /, '') : '' })));
         const shared = entries[0].shared;
         const legacy = sources.filter(source => preparationRows(source).length > 1).map(source => `<details class="legacy-preparation" data-legacy-prep="${escapeHtml(source.key)}" hidden><summary>旧记录</summary><p></p></details>`).join('');
-        const notes = [...new Set(sources.map(source => source.note).filter(Boolean))];
-        return `<tr class="preparation-entry"><th scope="row"><span class="packing-name">${escapeHtml(pair?.label || item.label)}</span>${notes.map(note => `<small class="packing-description">${escapeHtml(note)}</small>`).join('')}${shared ? `<small class="sharing-kind">共同一份</small><select data-owner="${escapeHtml(item.key)}" aria-label="${escapeHtml(item.label)}负责人"><option value="JT">JT</option><option value="QX">QX</option></select>` : ''}${legacy}</th>${['JT', 'QX'].map(owner => `<td class="preparation-cell" data-column="${owner}">${entries.filter(entry => (entry.shared ? 'JT' : entry.owner) === owner).map(packingItem).join('')}<span class="preparation-empty">${shared ? '共用' : '—'}</span></td>`).join('')}</tr>`;
+        const name = pair?.label || item.label;
+        const [, title, detail] = /^(.*)（([^（）]+)）$/.exec(name) || [null, name];
+        const notes = [...new Set([detail, ...sources.map(source => source.note)].filter(Boolean))];
+        return `<tr class="preparation-entry"><th scope="row"><span class="packing-name">${escapeHtml(title)}</span>${notes.map(note => `<small class="packing-description">${escapeHtml(note)}</small>`).join('')}${shared ? `<span class="shared-by">共用 ${choice(`<select data-owner="${escapeHtml(item.key)}" aria-label="${escapeHtml(item.label)}负责人"><option value="JT">JT</option><option value="QX">QX</option></select>`, 'assignee')}</span>` : ''}${legacy}</th>${['JT', 'QX'].map(owner => `<td class="preparation-cell" data-column="${owner}">${entries.filter(entry => (entry.shared ? 'JT' : entry.owner) === owner).map(packingItem).join('')}<span class="preparation-empty">${shared ? '共用' : '—'}</span></td>`).join('')}</tr>`;
       }).join('');
-      return `<div class="check-group preparation-group"><table class="preparation-table"><caption>${escapeHtml(group.group)}</caption><colgroup><col class="preparation-label-col"><col><col></colgroup><thead><tr><th scope="col">物品</th><th scope="col" data-column="JT">JT</th><th scope="col" data-column="QX">QX</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      return `<div class="check-group preparation-group"><table class="preparation-table" aria-label="${escapeHtml(group.group)}"><colgroup><col class="preparation-label-col"><col><col></colgroup><thead><tr><th scope="col" class="prep-category">${escapeHtml(group.group)}</th><th scope="col" data-column="JT">JT</th><th scope="col" data-column="QX">QX</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }).join('');
     const owners = ['JT', 'QX'];
     const todoColumns = owners.map(owner => trip.todos.flatMap(group => group.items.filter(item => (item.owner || group.owner) === owner)));
     const todoRows = Array.from({ length: Math.max(...todoColumns.map(items => items.length)) }, (_, index) => `<tr>${owners.map((owner, column) => `<td data-column="${owner}">${todoColumns[column][index] ? checkItem(todoColumns[column][index], owner) : '<span class="preparation-empty">—</span>'}</td>`).join('')}</tr>`).join('');
     $('#todoGroups').innerHTML = `<div class="check-group preparation-group"><table class="preparation-table todo-table"><caption>出发前待办</caption><thead><tr>${owners.map(owner => `<th scope="col" data-column="${owner}">${owner}</th>`).join('')}</tr></thead><tbody>${todoRows}</tbody></table></div>`;
+    packingCards = new Map($$('[data-preparation-key]').map(card => [card.dataset.preparationKey, card]));
+    packingFilter = createPreparationFilter($('#packingGroups'), true);
+    todoFilter = createPreparationFilter($('#todoGroups'), false);
   }
 
   function renderBudgetAndMemories() {
     $('#budgetList').innerHTML = trip.budget.items.map(item => `<div class="budget-row"><label for="budget-${escapeHtml(item.key)}">${escapeHtml(item.label)}</label><input id="budget-${escapeHtml(item.key)}" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" class="budget-input" data-budget="${escapeHtml(item.key)}" placeholder="${item.defaultCny === null ? '待录入' : ''}"></div>`).join('');
     $('#budgetNote').textContent = trip.hotels.bangkok.status === 'confirmed'
-      ? '已知金额与实际支出汇总；空白项目尚未计入。曼谷酒店已订 2 晚，实付待录入。'
+      ? '曼谷酒店 · 2 晚'
       : `${trip.budget.note}选定曼谷酒店草稿后会按 ${trip.hotels.bangkok.nights} 晚自动计入。`;
     $('#memoryGrid').innerHTML = trip.memoryPrompts.map(item => `<div class="memory-card"><h4><label for="note-${escapeHtml(item.key)}">${escapeHtml(item.title)}</label></h4><textarea id="note-${escapeHtml(item.key)}" maxlength="5000" data-note="${escapeHtml(item.key)}" placeholder="${escapeHtml(item.placeholder)}"></textarea></div>`).join('');
   }
@@ -294,15 +370,27 @@
   }
 
   function updateProgress() {
-    const packing = $$('#packingGroups input[type=checkbox]:not([data-review])').filter(input => {
-      const status = input.closest('.packing-item')?.querySelector('select[data-packing-status]')?.value;
-      return status !== 'not_needed' && (status !== 'optional' || input.checked);
+    let needed = 0;
+    let done = 0;
+    $$('[data-prep-hint]').forEach(node => {
+      const key = node.dataset.prepHint;
+      const blocked = preparationBlocked(key);
+      const details = node.closest('details');
+      const summary = details.querySelector('summary');
+      details.classList.toggle('has-note', Boolean(state.notes[`prep:${key}`]));
+      const label = blocked ? '备注待办' : state.notes[`prep:${key}`] ? '有备注' : '备注';
+      if (summary.textContent !== label) summary.textContent = label;
+      summary.classList.toggle('prep-blocked', blocked);
+      summary.setAttribute('aria-label', label + ' · ' + details.querySelector('textarea').getAttribute('aria-label'));
+      node.textContent = blocked && state.checks[key] ? '请更新未完成的备注' : '';
     });
-    const blocked = preparationBlocked;
-    $$('[data-prep-hint]').forEach(node => { node.textContent = blocked(node.dataset.prepHint) ? '备注提示仍有待办，请确认后再算准备完成。' : ''; });
-    const done = packing.filter(input => input.checked && !blocked(input.dataset.key)).length;
     const tasks = $$('#todoGroups input[data-key]');
-    const tasksDone = tasks.filter(input => input.checked && !blocked(input.dataset.key)).length;
+    let tasksDone = 0;
+    for (const input of tasks) {
+      const complete = input.checked && !preparationBlocked(input.dataset.key);
+      input.closest('.task-with-note').classList.toggle('is-pending', !complete);
+      if (complete) tasksDone++;
+    }
     $$('[data-legacy-prep]').forEach(node => {
       const key = node.dataset.legacyPrep;
       const text = [state.checks[key] ? '之前已共同勾选' : '', packingLabels[state.packingStates[key]] || '', state.notes[`prep:${key}`] || ''].filter(Boolean).join(' · ');
@@ -311,27 +399,47 @@
     });
     let confirmed = 0;
     for (const item of packingEntries(trip)) {
-      const card = $$('[data-preparation-key]').find(node => node.dataset.preparationKey === item.key);
+      const card = packingCards.get(item.key);
       const owner = item.shared ? (state.notes[`owner:${item.key}`] === 'QX' ? 'QX' : 'JT') : item.owner;
       const select = card.closest('tr')?.querySelector('[data-owner]');
       if (select) select.value = owner;
       if (item.shared) {
         const cell = card.closest('tr').querySelector(`[data-column="${owner}"]`);
         if (card.parentElement !== cell) cell.prepend(card);
+        card.querySelector('input:not([data-review])').setAttribute('aria-label', `${owner} ${item.label}准备好了`);
+        card.querySelector('select')?.setAttribute('aria-label', `${owner} ${item.label}的采购状态`);
+        const note = card.querySelector('textarea');
+        note.setAttribute('aria-label', `${owner} ${item.label}的准备备注`);
+        const summary = card.querySelector('summary');
+        summary.setAttribute('aria-label', summary.textContent + ' · ' + note.getAttribute('aria-label'));
       }
       const review = card.querySelector('[data-review]');
-      const ready = state.checks[item.key] === true && !blocked(item.key);
+      const status = card.querySelector('select[data-packing-status]')?.value;
+      const checked = state.checks[item.key] === true;
+      const required = status !== 'not_needed' && (status !== 'optional' || checked);
+      const ready = required && checked && !preparationBlocked(item.key);
+      if (required) needed++;
+      if (ready) done++;
       review.checked = ready && state.checks[`review:${item.key}`] === true;
       review.disabled = !editingEnabled || !ready;
       review.setAttribute('aria-label', `${owner === 'JT' ? 'QX' : 'JT'}确认 ${item.label}`);
       card.querySelector('[data-review-label]').textContent = `${owner === 'JT' ? 'QX' : 'JT'}确认`;
-      if (review.checked && packing.some(input => input.dataset.key === item.key)) confirmed++;
+      if (review.checked) confirmed++;
       card.classList.toggle('is-ready', ready);
+      card.classList.toggle('needs-review', ready && !review.checked);
+      card.classList.toggle('is-pending', required && !ready);
+      card.classList.toggle('is-skipped', status === 'not_needed');
     }
-    $('#readinessNote').textContent = cloud?.key ? `准备好了 ${done}/${packing.length} · 已互相确认 ${confirmed} · 待办 ${tasksDone}/${tasks.length}` : '登录后，两个人可以各自勾选、互相确认。';
-    const percent = packing.length ? Math.round(done / packing.length * 100) : 0;
+    for (const control of $$('.prep-choice select')) {
+      control.nextElementSibling.textContent = control.selectedOptions[0]?.textContent || '';
+      if (control.hasAttribute('data-owner')) control.parentNode.dataset.person = control.value;
+    }
+    packingFilter();
+    todoFilter();
+    $('#readinessNote').textContent = cloud?.key ? `已备 ${done}/${needed} · 已确认 ${confirmed} · 待办 ${tasksDone}/${tasks.length}` : '';
+    const percent = needed ? Math.round(done / needed * 100) : 0;
     const row = $('[data-status-key="packing"]');
-    row.querySelector('.status-summary').textContent = `已完成 ${done} / ${packing.length}`;
+    row.querySelector('.status-summary').textContent = `已完成 ${done} / ${needed}`;
     row.querySelector('.badge').textContent = `${percent}%`;
     $('[data-mobile-status-key="packing"] span').textContent = `${percent}%`;
     const majorDone = 2 + (trip.hotels.bangkok.status === 'confirmed' || state.hotel ? 1 : 0);
@@ -456,7 +564,7 @@
   }
 
   async function setupCloud() {
-    const { TripCloudSync } = await import('./cloud-sync.mjs');
+    const { TripCloudSync } = await import('./cloud-sync.mjs?v=20261213-r1');
     const configResponse = await fetch(new URL('./cloud-config.json', new URL('../../app.js', location.href)), { cache: 'no-store' });
     if (!configResponse.ok) throw new Error('云端配置读取失败');
     const config = await configResponse.json();
@@ -467,13 +575,14 @@
       ...[...trip.packing, ...trip.todos].flatMap(group => group.items.map(item => ({ key: `prep:${item.key}`, label: `${item.label}备注` }))),
       ...trip.budget.items, ...trip.memoryPrompts.map(item => ({ key: item.key, label: item.title }))
     ].map(item => [item.key, item.label]));
-    const { createAlbum } = await import('./photo-album.mjs?v=20261011-r2');
+    const { createAlbum } = await import('./photo-album.mjs?v=20261213-r1');
     const album = createAlbum({ root: $('#photoAlbum'), apiBase: config.apiBase, trip, getKey: () => cloud?.key || '' });
     cloud = new TripCloudSync({
       apiBase: config.apiBase, tripId: trip.id, onChange: applyCloudState, onEditable: editable,
       onStatus: info => {
         album.setAuth(info.loggedIn);
         $('#cloudStatus').textContent = info.message;
+        $('#cloudBar').classList.toggle('login-feedback', info.kind === 'signedout' && info.feedback);
         $('#cloudBar').dataset.status = info.kind;
         $('#cloudLoginPanel').hidden = info.loggedIn || info.kind === 'disabled';
         $('#cloudActions').hidden = !info.loggedIn;
@@ -503,9 +612,8 @@
   }
 
   async function init() {
-    const response = await fetch(source, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`Trip Data 读取失败：${response.status}`);
-    trip = await response.json();
+    const { loadTrip } = await import('./trip-data.mjs?v=20261213-r1');
+    trip = await loadTrip(source);
     ({ preparationRows, packingEntries } = await import('./sync-core.mjs?v=20261013-r1'));
     if (!trip.id || !trip.dates || !trip.hotels) throw new Error('Trip Data 结构不完整');
     defaultBudgets = Object.fromEntries(trip.budget.items.map(item => [item.key, item.defaultCny ?? '']));
@@ -539,6 +647,11 @@
   init().catch(error => {
     console.error(error);
     $('#appError').hidden = false;
-    $('#appError').textContent = `页面数据加载失败：${error.message}`;
+    const retry = document.createElement('button');
+    retry.textContent = '重新加载';
+    retry.onclick = () => location.reload();
+    $('#appError').textContent = '行程暂时打不开。';
+    $('#appError').append(retry);
+    $('.shell').prepend($('#appError'));
   });
 })();
