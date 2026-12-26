@@ -1,15 +1,15 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-09-07T21:15:00+08:00",
+  "retired": true,
   "city": "武汉",
-  "referenceArea": "融侨城周边",
   "referenceRadiusKm": 3,
+  "generatedAt": "2026-12-26T21:31:14+08:00",
   "sources": {
     "passFreeTrial": {
       "status": "disabled",
       "checkedAt": null,
       "verifiedAt": null,
-      "note": "已按用户要求停用每日 PASS 扫描和生活通知。"
+      "note": "旧版已停用。"
     }
   },
   "summary": {
@@ -17,10 +17,8 @@
     "counts": {
       "passFreeTrial": 0
     },
-    "headline": "PASS 自动扫描已停用"
+    "headline": "已停用"
   },
   "items": [],
-  "notes": [
-    "PASS 自动扫描与 Server 酱推送已停用；网页当前只维护已购套餐。"
-  ]
+  "notes": []
 }
